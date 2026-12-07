@@ -1,23 +1,26 @@
-from collections import defaultdict
-import requests
 import json
+import os
+from collections import defaultdict
 
-APP_ID = "cli_a98cd34bba38de1a"
-APP_SECRET = "gBjwBVIwsVwK8mgRXWB1LcSCyxkn7P4S"
-SHEET_TOKEN = "EzezsDebzhSvL8tHkKIjjUU1p6f"
+import requests
+
 
 def lark_read_and_group():
+    sheet_token = os.environ["LARK_SPREADSHEET_TOKEN"]
     # Step 1️⃣ 拿 token
     res = requests.post(
         "https://open.larksuite.com/open-apis/auth/v3/tenant_access_token/internal/",
-        json={"app_id": APP_ID, "app_secret": APP_SECRET}
+        json={
+            "app_id": os.environ["LARK_APP_ID"],
+            "app_secret": os.environ["LARK_APP_SECRET"],
+        },
     )
     res.raise_for_status()
     token = res.json()["tenant_access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
     # Step 2️⃣ 拿 sheetId
-    meta_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/metainfo"
+    meta_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/metainfo"
     meta_res = requests.get(meta_url, headers=headers)
     meta_res.raise_for_status()
     meta_data = meta_res.json()["data"]["sheets"][0]
@@ -27,7 +30,7 @@ def lark_read_and_group():
 
     # Step 3️⃣ 用 sheetId 讀資料
     range_str = f"{sheet_id}!A:D"
-    read_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/values/{range_str}"
+    read_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/values/{range_str}"
     res_data = requests.get(read_url, headers=headers)
     res_data.raise_for_status()
 

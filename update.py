@@ -5,17 +5,18 @@ import os
 # ======================
 # Config
 # ======================
-APP_ID = "cli_a98cd34bba38de1a"
-APP_SECRET = "gBjwBVIwsVwK8mgRXWB1LcSCyxkn7P4S"
-SHEET_TOKEN = "EzezsDebzhSvL8tHkKIjjUU1p6f"
 SCHEDULE_PATH = os.path.join(os.path.dirname(__file__), "calendar/schedule.json")
 
 
 def lark_update_done():
+    sheet_token = os.environ["LARK_SPREADSHEET_TOKEN"]
     # 1️⃣ Get tenant access token
     res = requests.post(
         "https://open.larksuite.com/open-apis/auth/v3/tenant_access_token/internal/",
-        json={"app_id": APP_ID, "app_secret": APP_SECRET},
+        json={
+            "app_id": os.environ["LARK_APP_ID"],
+            "app_secret": os.environ["LARK_APP_SECRET"],
+        },
     )
     res.raise_for_status()
     token = res.json()["tenant_access_token"]
@@ -24,7 +25,7 @@ def lark_update_done():
 
     # 2️⃣ Get sheet metadata
     res_meta = requests.get(
-        f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/metainfo",
+        f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/metainfo",
         headers=headers,
     )
     res_meta.raise_for_status()
@@ -38,7 +39,7 @@ def lark_update_done():
         local_data = json.load(f)
 
     # 4️⃣ Read existing rows (A:F)
-    url_read = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/values/{sheet_id}!A:F"
+    url_read = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/values/{sheet_id}!A:F"
     res_read = requests.get(url_read, headers=headers)
     print("📡 Read status:", res_read.status_code)
     res_read.raise_for_status()
@@ -65,7 +66,7 @@ def lark_update_done():
                 if len(row) >= 4 and row[0] == title and row[3] == person:
                     value = "✅ Done" if done else ""
                     range_str = f"{sheet_id}!F{i}:F{i}"
-                    url_put = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/values"
+                    url_put = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/values"
                     payload = {
                         "valueRange": {
                             "range": range_str,

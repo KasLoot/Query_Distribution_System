@@ -1,3 +1,5 @@
+import os
+
 from nicegui import ui
 from google import genai
 from google.genai import types
@@ -49,7 +51,7 @@ def generate(query: str):
 
 
     # Configure the client and tools
-    client = genai.Client(api_key="AIzaSyDKLQONElGnqtXPO9Ccf5_-fvnpkAiNrf4")
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     tools = types.Tool(function_declarations=[assign_query_function])
     config = types.GenerateContentConfig(tools=[tools])
 

@@ -1,5 +1,5 @@
 Anam API
-MTQyNDc0NmMtNjJhMC00NzNiLWFhZmUtMTk4OTM2ZjllZjJiOjVJVFpsczBYY280UmdqNWptUFJNd0pXWGpxYjdiRC9hUGFDMUNjNUhocmc9
+Set ANAM_API_KEY in your local environment when using Anam tools.
 
 
 <ex>customer query, <reassign>

@@ -1,3 +1,5 @@
+import os
+
 from google import genai
 from google.genai import types
 
@@ -31,7 +33,7 @@ schedule_meeting_function = {
 }
 
 # Configure the client and tools
-client = genai.Client(api_key="AIzaSyDKLQONElGnqtXPO9Ccf5_-fvnpkAiNrf4")
+client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
 tools = types.Tool(function_declarations=[schedule_meeting_function])
 config = types.GenerateContentConfig(tools=[tools])
 

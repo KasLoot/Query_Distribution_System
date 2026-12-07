@@ -1,4 +1,4 @@
-#api key AIzaSyCDqagBpp-Tqi9qtJ2MDQBd_Hpq8gvzQ7I
+import os
 
 from google import genai
 from google.genai import types
@@ -33,8 +33,7 @@ schedule_function = {
     }
 }
 
-# The client gets the API key from the environment variable `GEMINI_API_KEY`.
-client = genai.Client(api_key="AIzaSyCDqagBpp-Tqi9qtJ2MDQBd_Hpq8gvzQ7I")
+client = genai.Client(api_key=os.environ["GEMINI_SCHEDULER_API_KEY"])
 tools = types.Tool(function_declarations=[schedule_function])
 config = types.GenerateContentConfig(tools=[tools])
 

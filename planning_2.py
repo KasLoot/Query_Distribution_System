@@ -1,3 +1,5 @@
+import os
+
 from google import genai
 from google.genai import types
 import json, datetime
@@ -5,7 +7,7 @@ import json, datetime
 # ==============================
 # 🔹 Gemini API Setup
 # ==============================
-client = genai.Client(api_key="AIzaSyCDqagBpp-Tqi9qtJ2MDQBd_Hpq8gvzQ7I")  # ← Replace with your real key
+client = genai.Client(api_key=os.environ["GEMINI_SCHEDULER_API_KEY"])
 
 
 # ==============================

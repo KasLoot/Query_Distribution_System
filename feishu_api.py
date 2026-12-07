@@ -1,16 +1,18 @@
-import requests
-from datetime import datetime
+import os
 from collections import defaultdict
+from datetime import datetime
 
+import requests
 
-APP_ID = "cli_a98cd34bba38de1a"
-APP_SECRET = "gBjwBVIwsVwK8mgRXWB1LcSCyxkn7P4S"
-SHEET_TOKEN = "EzezsDebzhSvL8tHkKIjjUU1p6f"
 
 def lark_writing(query: str, query_details: str, est_time: int, priority: str, person: str, source: str):
+    sheet_token = os.environ["LARK_SPREADSHEET_TOKEN"]
     res = requests.post(
         "https://open.larksuite.com/open-apis/auth/v3/tenant_access_token/internal/",
-        json={"app_id": APP_ID, "app_secret": APP_SECRET}
+        json={
+            "app_id": os.environ["LARK_APP_ID"],
+            "app_secret": os.environ["LARK_APP_SECRET"],
+        },
     )
     token = res.json()["tenant_access_token"]
     print("Get token successfully !")
@@ -18,7 +20,7 @@ def lark_writing(query: str, query_details: str, est_time: int, priority: str, p
     headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
 
 
-    url_meta = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/metainfo"
+    url_meta = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/metainfo"
     res_meta = requests.get(url_meta, headers=headers)
     meta_data = res_meta.json()["data"]["sheets"][0]
 
@@ -28,7 +30,7 @@ def lark_writing(query: str, query_details: str, est_time: int, priority: str, p
     print(f"Page ID: {sheet_id}")
 
     # Write data
-    url_append = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/values_append"
+    url_append = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/values_append"
 
 
     payload = {
@@ -52,17 +54,21 @@ def lark_writing(query: str, query_details: str, est_time: int, priority: str, p
 
 
 def lark_read_and_group():
+    sheet_token = os.environ["LARK_SPREADSHEET_TOKEN"]
     # Step 1️⃣ 拿 token
     res = requests.post(
         "https://open.larksuite.com/open-apis/auth/v3/tenant_access_token/internal/",
-        json={"app_id": APP_ID, "app_secret": APP_SECRET}
+        json={
+            "app_id": os.environ["LARK_APP_ID"],
+            "app_secret": os.environ["LARK_APP_SECRET"],
+        },
     )
     res.raise_for_status()
     token = res.json()["tenant_access_token"]
     headers = {"Authorization": f"Bearer {token}"}
 
     # Step 2️⃣ 拿 sheetId
-    meta_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/metainfo"
+    meta_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/metainfo"
     meta_res = requests.get(meta_url, headers=headers)
     meta_res.raise_for_status()
     meta_data = meta_res.json()["data"]["sheets"][0]
@@ -72,7 +78,7 @@ def lark_read_and_group():
 
     # Step 3️⃣ 用 sheetId 讀資料
     range_str = f"{sheet_id}!A:D"
-    read_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{SHEET_TOKEN}/values/{range_str}"
+    read_url = f"https://open.larksuite.com/open-apis/sheets/v2/spreadsheets/{sheet_token}/values/{range_str}"
     res_data = requests.get(read_url, headers=headers)
     print("🔍 API 狀態:", res_data.status_code)
     print("🧾 回傳:", res_data.text[:200])

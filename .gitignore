@@ -1,0 +1,10 @@
+# Local environment and OAuth credentials
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+
+# Python bytecode
+__pycache__/
+*.py[cod]
